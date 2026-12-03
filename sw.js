@@ -1,10 +1,11 @@
 /* Офлайн-кэш. При правке приложения подними версию — иначе телефон отдаст старую копию. */
-var VERSION = "v1";
+var VERSION = "v2";
 var CACHE = "gym-" + VERSION;
 var FILES = [
   "./",
   "./index.html",
   "./program.js",
+  "./anim.js",
   "./manifest.webmanifest",
   "./icon-180.png",
   "./icon-192.png",

@@ -2,205 +2,221 @@
    ДВИЖОК АНИМАЦИИ ТЕХНИКИ
 
    Один шарнирный скелет на все упражнения. Для каждого
-   упражнения заданы две позы (начало и конец движения),
+   упражнения заданы две позы — начало и конец движения,
    между ними идёт плавная интерполяция туда-обратно.
 
-   Углы в градусах, отсчёт от вертикали вниз по часовой стрелке:
-     0   — конечность смотрит строго вниз
-     90  — вперёд (вправо на экране)
-     180 — вверх
-     -90 — назад (влево на экране)
+   Углы в градусах, абсолютные:
+      0  — вверх
+     90  — вправо (человек смотрит вправо)
+    180  — вниз
+    -90  — влево
 
-   Поза:
-     hip   [x, y]  положение таза в координатах холста 200×200
-     torso угол корпуса (0 = вертикально вверх, + наклон вперёд)
+   Стоя по стойке смирно: torso 0, uArm 180, fArm 180,
+   uLeg 180, fLeg 180.
+
+   Поля позы:
+     hip   [x, y]  таз в координатах холста 200×200
+     torso наклон корпуса (0 — вертикально вверх)
      head  доворот головы относительно корпуса
-     uArm  плечо (от плечевого сустава)
-     fArm  предплечье (от локтя), абсолютный угол
-     uLeg  бедро, fLeg голень
-     gear  что рисуем в руках: bar | db | rope | handle | machine | none
+     uArm  плечо, fArm предплечье — абсолютные углы
+     uLeg  бедро, fLeg голень — абсолютные углы
+     gear  что в руках: bar | db | rope | handle | machine | none
    ============================================================ */
 
 const RIG = {
+  /* ---------- Грудь ---------- */
   benchPress: {
     view: "Вид сбоку, лёжа на скамье",
     bench: "flat",
-    a: { hip:[100,118], torso:92, head:-8, uArm:-85, fArm:-15, uLeg:35, fLeg:150, gear:"bar" },
-    b: { hip:[100,118], torso:92, head:-8, uArm:-88, fArm:-88, uLeg:35, fLeg:150, gear:"bar" },
-    hint: ["Внизу гриф у нижней части груди", "Вверху руки прямые над плечами"]
+    a: { hip:[112,128], torso:-90, head:-6, uArm:117, fArm:-21, uLeg:150, fLeg:175, gear:"bar" },
+    b: { hip:[112,128], torso:-90, head:-6, uArm:2,   fArm:0,   uLeg:150, fLeg:175, gear:"bar" },
+    hint: ["Внизу гриф у нижней части груди, без отбива", "Вверху руки прямые над плечами"]
   },
   dbBench: {
     view: "Вид сбоку, лёжа на скамье",
     bench: "flat",
-    a: { hip:[100,118], torso:92, head:-8, uArm:-80, fArm:-20, uLeg:35, fLeg:150, gear:"db" },
-    b: { hip:[100,118], torso:92, head:-8, uArm:-88, fArm:-85, uLeg:35, fLeg:150, gear:"db" },
+    a: { hip:[112,128], torso:-90, head:-6, uArm:122, fArm:-30, uLeg:150, fLeg:175, gear:"db" },
+    b: { hip:[112,128], torso:-90, head:-6, uArm:2,   fArm:0,   uLeg:150, fLeg:175, gear:"db" },
     hint: ["Внизу гантели у середины груди", "Вверху не стукай их друг о друга"]
   },
   inclineDb: {
-    view: "Вид сбоку, наклонная скамья 25°",
+    view: "Вид сбоку, наклонная скамья 30°",
     bench: "incline",
-    a: { hip:[96,124], torso:68, head:-6, uArm:-70, fArm:-5, uLeg:40, fLeg:150, gear:"db" },
-    b: { hip:[96,124], torso:68, head:-6, uArm:-66, fArm:-66, uLeg:40, fLeg:150, gear:"db" },
+    a: { hip:[110,140], torso:-60, head:-8, uArm:140, fArm:-10, uLeg:145, fLeg:178, gear:"db" },
+    b: { hip:[110,140], torso:-60, head:-8, uArm:5,   fArm:5,   uLeg:145, fLeg:178, gear:"db" },
     hint: ["Внизу гантели у ключиц", "Наклон 20–30°, не выше"]
   },
   chestPress: {
     view: "Вид сбоку, сидя в тренажёре",
     bench: "seat",
-    a: { hip:[104,128], torso:8, head:0, uArm:62, fArm:150, uLeg:95, fLeg:4, gear:"machine" },
-    b: { hip:[104,128], torso:8, head:0, uArm:80, fArm:84, uLeg:95, fLeg:4, gear:"machine" },
+    a: { hip:[86,140], torso:4, head:0, uArm:150, fArm:30, uLeg:92, fLeg:178, gear:"machine" },
+    b: { hip:[86,140], torso:4, head:0, uArm:95,  fArm:90, uLeg:92, fLeg:178, gear:"machine" },
     hint: ["Ручки на уровне середины груди", "Локти до конца не распрямляй"]
   },
   pecDeck: {
-    view: "Вид сверху, сидя в тренажёре",
-    bench: "seatTop",
-    a: { hip:[100,130], torso:0, head:0, uArm:128, fArm:128, uLeg:0, fLeg:0, gear:"machine" },
-    b: { hip:[100,130], torso:0, head:0, uArm:74, fArm:74, uLeg:0, fLeg:0, gear:"machine" },
+    view: "Вид спереди, сидя в тренажёре",
+    bench: "seatBack",
+    front: true,
+    a: { hip:[100,130], torso:0, head:0, uArm:95,  fArm:95,  uLeg:0, fLeg:0, gear:"machine" },
+    b: { hip:[100,130], torso:0, head:0, uArm:125, fArm:-15, uLeg:0, fLeg:0, gear:"machine" },
     hint: ["Локти слегка согнуты и зафиксированы", "В центре пауза 1 секунда"]
   },
   crossover: {
     view: "Вид спереди, стоя",
     bench: "none",
     front: true,
-    a: { hip:[100,118], torso:6, head:0, uArm:140, fArm:150, uLeg:6, fLeg:0, gear:"rope" },
-    b: { hip:[100,118], torso:10, head:0, uArm:72, fArm:66, uLeg:6, fLeg:0, gear:"rope" },
+    a: { hip:[100,128], torso:0, head:0, uArm:50,  fArm:65,  uLeg:177, fLeg:179, gear:"rope" },
+    b: { hip:[100,128], torso:4, head:0, uArm:160, fArm:160, uLeg:177, fLeg:179, gear:"rope" },
     hint: ["Широкая дуга, как будто обнимаешь дерево", "Локти не разгибаются"]
   },
+
+  /* ---------- Трицепс ---------- */
   pushdown: {
-    view: "Вид сбоку, стоя у блока",
+    view: "Вид сбоку, стоя у верхнего блока",
     bench: "cableTop",
-    a: { hip:[100,116], torso:12, head:0, uArm:10, fArm:84, uLeg:4, fLeg:0, gear:"rope" },
-    b: { hip:[100,116], torso:12, head:0, uArm:10, fArm:12, uLeg:4, fLeg:0, gear:"rope" },
+    a: { hip:[100,120], torso:10, head:0, uArm:170, fArm:30,  uLeg:179, fLeg:180, gear:"rope" },
+    b: { hip:[100,120], torso:10, head:0, uArm:170, fArm:175, uLeg:179, fLeg:180, gear:"rope" },
     hint: ["Локти прижаты и неподвижны", "Внизу разведи канат"]
   },
   overheadTri: {
     view: "Вид сбоку, спиной к блоку",
-    bench: "cableTop",
-    a: { hip:[100,116], torso:22, head:0, uArm:155, fArm:92, uLeg:4, fLeg:0, gear:"rope" },
-    b: { hip:[100,116], torso:22, head:0, uArm:155, fArm:158, uLeg:4, fLeg:0, gear:"rope" },
+    bench: "cableTopBack",
+    a: { hip:[100,122], torso:20, head:-6, uArm:20, fArm:-160, uLeg:179, fLeg:180, gear:"rope" },
+    b: { hip:[100,122], torso:20, head:-6, uArm:20, fArm:30,   uLeg:179, fLeg:180, gear:"rope" },
     hint: ["Локти смотрят вперёд и не разъезжаются", "Растяжение трицепса за головой"]
   },
+
+  /* ---------- Плечи ---------- */
   lateralRaise: {
     view: "Вид спереди, стоя",
     bench: "none",
     front: true,
-    a: { hip:[100,116], torso:8, head:0, uArm:14, fArm:16, uLeg:5, fLeg:0, gear:"db" },
-    b: { hip:[100,116], torso:8, head:0, uArm:88, fArm:92, uLeg:5, fLeg:0, gear:"db" },
-    hint: ["Веди локтем, не кистью", "Выше плеч не поднимай"]
+    a: { hip:[100,120], torso:0, head:0, uArm:170, fArm:172, uLeg:178, fLeg:180, gear:"db" },
+    b: { hip:[100,120], torso:0, head:0, uArm:95,  fArm:93,  uLeg:178, fLeg:180, gear:"db" },
+    hint: ["Веди локтем, не кистью", "Выше уровня плеч не поднимай"]
   },
   lateralCable: {
     view: "Вид спереди, у нижнего блока",
     bench: "cableBottom",
     front: true,
-    a: { hip:[100,116], torso:6, head:0, uArm:10, fArm:12, uLeg:5, fLeg:0, gear:"handle" },
-    b: { hip:[100,116], torso:6, head:0, uArm:88, fArm:90, uLeg:5, fLeg:0, gear:"handle" },
-    hint: ["Трос перед телом", "Нагрузка держится и внизу"]
+    a: { hip:[100,120], torso:0, head:0, uArm:172, fArm:174, uLeg:178, fLeg:180, gear:"handle" },
+    b: { hip:[100,120], torso:0, head:0, uArm:95,  fArm:93,  uLeg:178, fLeg:180, gear:"handle" },
+    hint: ["Трос проходит перед телом", "Нагрузка держится и в нижней точке"]
   },
   shoulderPress: {
     view: "Вид спереди, сидя",
     bench: "seatBack",
     front: true,
-    a: { hip:[100,130], torso:2, head:0, uArm:112, fArm:168, uLeg:0, fLeg:0, gear:"db" },
-    b: { hip:[100,130], torso:2, head:0, uArm:164, fArm:172, uLeg:0, fLeg:0, gear:"db" },
+    a: { hip:[100,132], torso:0, head:0, uArm:125, fArm:25, uLeg:0, fLeg:0, gear:"db" },
+    b: { hip:[100,132], torso:0, head:0, uArm:10,  fArm:5,  uLeg:0, fLeg:0, gear:"db" },
     hint: ["Внизу гантели на уровне ушей", "Поясницу не прогибай"]
   },
   facePull: {
-    view: "Вид сверху, у верхнего блока",
+    view: "Вид спереди, у верхнего блока",
     bench: "cableTopFront",
     front: true,
-    a: { hip:[100,120], torso:0, head:0, uArm:108, fArm:104, uLeg:4, fLeg:0, gear:"rope" },
-    b: { hip:[100,120], torso:0, head:0, uArm:72, fArm:132, uLeg:4, fLeg:0, gear:"rope" },
-    hint: ["Локти идут в стороны, не вниз", "В конце разведи кисти"]
+    a: { hip:[100,124], torso:0, head:0, uArm:60, fArm:55,  uLeg:178, fLeg:180, gear:"rope" },
+    b: { hip:[100,124], torso:0, head:0, uArm:95, fArm:-40, uLeg:178, fLeg:180, gear:"rope" },
+    hint: ["Локти идут в стороны, а не вниз", "В конце разведи кисти"]
   },
   reverseFly: {
-    view: "Вид сверху, сидя лицом к спинке",
-    bench: "seatTopFace",
-    a: { hip:[100,128], torso:0, head:0, uArm:66, fArm:66, uLeg:0, fLeg:0, gear:"machine" },
-    b: { hip:[100,128], torso:0, head:0, uArm:120, fArm:120, uLeg:0, fLeg:0, gear:"machine" },
-    hint: ["Разводи до линии плеч", "Лопатки сильно не своди"]
+    view: "Вид со спины, сидя лицом к спинке",
+    bench: "seatBack",
+    front: true,
+    a: { hip:[100,130], torso:0, head:0, uArm:140, fArm:50, uLeg:0, fLeg:0, gear:"machine" },
+    b: { hip:[100,130], torso:0, head:0, uArm:95,  fArm:95, uLeg:0, fLeg:0, gear:"machine" },
+    hint: ["Разводи до линии плеч, не дальше", "Лопатки сильно не своди"]
   },
   extRotation: {
-    view: "Вид сверху, стоя боком к блоку",
+    view: "Вид спереди, локоть прижат к боку",
     bench: "cableSide",
-    a: { hip:[100,122], torso:0, head:0, uArm:88, fArm:150, uLeg:0, fLeg:0, gear:"handle" },
-    b: { hip:[100,122], torso:0, head:0, uArm:88, fArm:96, uLeg:0, fLeg:0, gear:"handle" },
-    hint: ["Локоть прижат к боку", "Вес минимальный"]
+    front: true,
+    a: { hip:[100,124], torso:0, head:0, uArm:175, fArm:-100, uLeg:178, fLeg:180, gear:"handle" },
+    b: { hip:[100,124], torso:0, head:0, uArm:175, fArm:80,   uLeg:178, fLeg:180, gear:"handle" },
+    hint: ["Локоть прижат к боку и не двигается", "Вес минимальный"]
   },
+
+  /* ---------- Спина ---------- */
   pullup: {
     view: "Вид сбоку, гравитрон",
     bench: "barTop",
-    a: { hip:[100,132], torso:4, head:0, uArm:168, fArm:172, uLeg:30, fLeg:-40, gear:"bar" },
-    b: { hip:[100,108], torso:6, head:0, uArm:140, fArm:196, uLeg:30, fLeg:-40, gear:"bar" },
+    a: { hip:[100,112], torso:0, head:0, uArm:0,  fArm:0,   uLeg:195, fLeg:215, gear:"bar" },
+    b: { hip:[100,100], torso:5, head:0, uArm:39, fArm:-37, uLeg:195, fLeg:215, gear:"bar" },
     hint: ["Сначала опусти плечи, потом тяни локтями", "Вверху подбородок над перекладиной"]
   },
   barbellRow: {
-    view: "Вид сбоку, наклон 45°",
+    view: "Вид сбоку, наклон 45–50°",
     bench: "none",
-    a: { hip:[104,118], torso:50, head:-16, uArm:6, fArm:6, uLeg:8, fLeg:-4, gear:"bar" },
-    b: { hip:[104,118], torso:50, head:-16, uArm:-18, fArm:34, uLeg:8, fLeg:-4, gear:"bar" },
-    hint: ["Гриф к низу живота", "Спина прямая всё время"]
+    a: { hip:[108,122], torso:50, head:-14, uArm:180, fArm:180, uLeg:185, fLeg:180, gear:"bar" },
+    b: { hip:[108,122], torso:50, head:-14, uArm:165, fArm:-67, uLeg:185, fLeg:180, gear:"bar" },
+    hint: ["Гриф к низу живота, локти назад", "Спина прямая всё время"]
   },
   latPulldown: {
     view: "Вид сбоку, сидя у блока",
     bench: "seatPulldown",
-    a: { hip:[100,130], torso:-14, head:4, uArm:170, fArm:174, uLeg:92, fLeg:6, gear:"bar" },
-    b: { hip:[100,130], torso:-16, head:4, uArm:132, fArm:196, uLeg:92, fLeg:6, gear:"bar" },
+    a: { hip:[96,136], torso:-12, head:4, uArm:5,  fArm:5,   uLeg:95, fLeg:178, gear:"bar" },
+    b: { hip:[96,136], torso:-14, head:4, uArm:35, fArm:200, uLeg:95, fLeg:178, gear:"bar" },
     hint: ["Тяни локтями вниз к бокам", "Отклон назад не больше 15°"]
   },
   seatedRow: {
     view: "Вид сбоку, сидя",
     bench: "seatRow",
-    a: { hip:[88,130], torso:14, head:0, uArm:84, fArm:86, uLeg:84, fLeg:10, gear:"handle" },
-    b: { hip:[88,130], torso:2, head:0, uArm:-10, fArm:50, uLeg:84, fLeg:10, gear:"handle" },
+    a: { hip:[86,136], torso:8,  head:0, uArm:100, fArm:95, uLeg:93, fLeg:178, gear:"handle" },
+    b: { hip:[86,136], torso:-2, head:0, uArm:190, fArm:85, uLeg:93, fLeg:178, gear:"handle" },
     hint: ["Локти назад вдоль корпуса", "Корпус неподвижен"]
   },
   pullover: {
-    view: "Вид сбоку, стоя у блока",
+    view: "Вид сбоку, стоя у верхнего блока",
     bench: "cableTop",
-    a: { hip:[100,116], torso:22, head:-4, uArm:150, fArm:150, uLeg:5, fLeg:0, gear:"rope" },
-    b: { hip:[100,116], torso:24, head:-4, uArm:24, fArm:24, uLeg:5, fLeg:0, gear:"rope" },
+    a: { hip:[100,122], torso:20, head:-4, uArm:35,  fArm:35,  uLeg:179, fLeg:180, gear:"rope" },
+    b: { hip:[100,122], torso:22, head:-4, uArm:165, fArm:165, uLeg:179, fLeg:180, gear:"rope" },
     hint: ["Локти почти прямые и не сгибаются", "Тяни широчайшими к бёдрам"]
-  },
-  barbellCurl: {
-    view: "Вид сбоку, стоя",
-    bench: "none",
-    a: { hip:[100,116], torso:4, head:0, uArm:4, fArm:8, uLeg:4, fLeg:0, gear:"bar" },
-    b: { hip:[100,116], torso:4, head:0, uArm:6, fArm:118, uLeg:4, fLeg:0, gear:"bar" },
-    hint: ["Локти прижаты и неподвижны", "Корпусом не забрасывай"]
-  },
-  preacherCurl: {
-    view: "Вид сбоку, скамья Скотта",
-    bench: "preacher",
-    a: { hip:[96,132], torso:26, head:-6, uArm:58, fArm:66, uLeg:90, fLeg:6, gear:"bar" },
-    b: { hip:[96,132], torso:26, head:-6, uArm:58, fArm:150, uLeg:90, fLeg:6, gear:"bar" },
-    hint: ["Плечи лежат на подушке", "Внизу руки полностью не распрямляй"]
-  },
-  hammerCurl: {
-    view: "Вид сбоку, стоя",
-    bench: "none",
-    a: { hip:[100,116], torso:4, head:0, uArm:4, fArm:8, uLeg:4, fLeg:0, gear:"db" },
-    b: { hip:[100,116], torso:4, head:0, uArm:6, fArm:118, uLeg:4, fLeg:0, gear:"db" },
-    hint: ["Ладони смотрят друг на друга", "Кисть не разворачивается"]
   },
   backExt: {
     view: "Вид сбоку, гиперэкстензия",
     bench: "hyper",
-    a: { hip:[100,120], torso:46, head:-20, uArm:30, fArm:30, uLeg:0, fLeg:0, gear:"none" },
-    b: { hip:[100,120], torso:-4, head:0, uArm:30, fArm:30, uLeg:0, fLeg:0, gear:"none" },
+    a: { hip:[112,116], torso:135, head:12, uArm:150, fArm:150, uLeg:255, fLeg:250, gear:"none" },
+    b: { hip:[112,116], torso:95,  head:4,  uArm:150, fArm:150, uLeg:255, fLeg:250, gear:"none" },
     hint: ["Вниз до 45°, спина прямая", "Выше линии тела не прогибайся"]
   },
+
+  /* ---------- Бицепс ---------- */
+  barbellCurl: {
+    view: "Вид сбоку, стоя",
+    bench: "none",
+    a: { hip:[100,122], torso:0, head:0, uArm:178, fArm:178, uLeg:179, fLeg:180, gear:"bar" },
+    b: { hip:[100,122], torso:0, head:0, uArm:178, fArm:42,  uLeg:179, fLeg:180, gear:"bar" },
+    hint: ["Локти прижаты и неподвижны", "Корпусом не забрасывай"]
+  },
+  hammerCurl: {
+    view: "Вид сбоку, стоя",
+    bench: "none",
+    a: { hip:[100,122], torso:0, head:0, uArm:178, fArm:178, uLeg:179, fLeg:180, gear:"db" },
+    b: { hip:[100,122], torso:0, head:0, uArm:178, fArm:42,  uLeg:179, fLeg:180, gear:"db" },
+    hint: ["Ладони смотрят друг на друга", "Кисть не разворачивается"]
+  },
+  preacherCurl: {
+    view: "Вид сбоку, скамья Скотта",
+    bench: "preacher",
+    a: { hip:[86,142], torso:25, head:-4, uArm:145, fArm:150, uLeg:95, fLeg:178, gear:"bar" },
+    b: { hip:[86,142], torso:25, head:-4, uArm:145, fArm:60,  uLeg:95, fLeg:178, gear:"bar" },
+    hint: ["Плечи лежат на подушке", "Внизу руки полностью не распрямляй"]
+  },
+
+  /* ---------- Пресс ---------- */
   kneeRaise: {
     view: "Вид сбоку, в висе",
     bench: "barTop",
-    a: { hip:[100,124], torso:2, head:0, uArm:176, fArm:178, uLeg:4, fLeg:2, gear:"bar" },
-    b: { hip:[100,124], torso:10, head:0, uArm:176, fArm:178, uLeg:96, fLeg:30, gear:"bar" },
+    a: { hip:[100,120], torso:0,  head:0, uArm:0, fArm:0, uLeg:180, fLeg:180, gear:"bar" },
+    b: { hip:[100,120], torso:6,  head:0, uArm:0, fArm:0, uLeg:75,  fLeg:135, gear:"bar" },
     hint: ["Поднимай животом, подкручивая таз", "Колени выше уровня таза"]
   },
   cableCrunch: {
     view: "Вид сбоку, на коленях у блока",
     bench: "cableTopKneel",
-    a: { hip:[100,142], torso:12, head:-6, uArm:150, fArm:120, uLeg:70, fLeg:-70, gear:"rope" },
-    b: { hip:[100,142], torso:62, head:-24, uArm:150, fArm:120, uLeg:70, fLeg:-70, gear:"rope" },
-    hint: ["Скругляй корпус животом", "Таз неподвижен"]
+    a: { hip:[100,140], torso:10, head:-4,  uArm:0,  fArm:-15, uLeg:200, fLeg:270, gear:"rope" },
+    b: { hip:[100,140], torso:65, head:-18, uArm:10, fArm:-5,  uLeg:200, fLeg:270, gear:"rope" },
+    hint: ["Скругляй корпус животом", "Таз остаётся неподвижным"]
   }
 };
 
@@ -217,88 +233,115 @@ function lerpPose(a, b, t) {
   return o;
 }
 
-const L = { torso: 40, head: 11, uArm: 24, fArm: 23, uLeg: 26, fLeg: 25 };
+const L = { torso: 40, head: 12, uArm: 24, fArm: 23, uLeg: 26, fLeg: 25 };
 
 function equipment(kind) {
   switch (kind) {
-    case "flat":      return '<rect x="52" y="124" width="96" height="7" rx="3" class="eq"/><rect x="62" y="131" width="6" height="34" class="eq"/><rect x="132" y="131" width="6" height="34" class="eq"/>';
-    case "incline":   return '<path d="M48 150 L140 100 L146 108 L54 158 Z" class="eq"/><rect x="52" y="152" width="6" height="26" class="eq"/><rect x="128" y="118" width="6" height="58" class="eq"/>';
-    case "seat":      return '<rect x="86" y="146" width="56" height="7" rx="3" class="eq"/><rect x="128" y="104" width="7" height="44" rx="3" class="eq"/><rect x="104" y="153" width="6" height="26" class="eq"/>';
-    case "seatBack":  return '<rect x="74" y="150" width="52" height="7" rx="3" class="eq"/><rect x="96" y="157" width="8" height="24" class="eq"/>';
-    case "seatTop":   return '<rect x="84" y="140" width="34" height="30" rx="5" class="eq"/>';
-    case "seatTopFace": return '<rect x="84" y="136" width="34" height="30" rx="5" class="eq"/>';
-    case "seatPulldown": return '<rect x="76" y="152" width="54" height="7" rx="3" class="eq"/><rect x="98" y="159" width="7" height="22" class="eq"/><rect x="24" y="16" width="152" height="6" rx="3" class="eq"/><line x1="100" y1="22" x2="100" y2="58" class="cable"/>';
-    case "seatRow":   return '<rect x="62" y="146" width="54" height="7" rx="3" class="eq"/><rect x="150" y="120" width="10" height="52" rx="4" class="eq"/>';
-    case "cableTop":  return '<rect x="24" y="16" width="152" height="6" rx="3" class="eq"/><line x1="100" y1="22" x2="100" y2="62" class="cable"/>';
-    case "cableTopFront": return '<rect x="24" y="16" width="152" height="6" rx="3" class="eq"/><line x1="100" y1="22" x2="100" y2="66" class="cable"/>';
-    case "cableTopKneel": return '<rect x="24" y="16" width="152" height="6" rx="3" class="eq"/><line x1="100" y1="22" x2="100" y2="70" class="cable"/><rect x="60" y="176" width="80" height="5" rx="2" class="eq"/>';
-    case "cableBottom": return '<rect x="20" y="168" width="22" height="14" rx="4" class="eq"/><line x1="31" y1="168" x2="78" y2="130" class="cable"/>';
-    case "cableSide": return '<rect x="20" y="112" width="20" height="14" rx="4" class="eq"/><line x1="40" y1="119" x2="76" y2="119" class="cable"/>';
-    case "barTop":    return '<rect x="40" y="18" width="120" height="7" rx="3" class="eq"/>';
-    case "preacher":  return '<path d="M74 150 L126 112 L134 120 L84 158 Z" class="eq"/><rect x="92" y="156" width="40" height="6" rx="3" class="eq"/>';
-    case "hyper":     return '<rect x="86" y="118" width="30" height="10" rx="4" class="eq"/><rect x="96" y="128" width="8" height="46" class="eq"/><rect x="74" y="172" width="54" height="6" rx="3" class="eq"/>';
+    case "flat":
+      return '<rect x="50" y="132" width="104" height="7" rx="3" class="eq"/>' +
+             '<rect x="62" y="139" width="6" height="36" class="eq"/><rect x="136" y="139" width="6" height="36" class="eq"/>';
+    case "incline":
+      return '<path d="M132 168 L58 112 L66 102 L140 158 Z" class="eq"/>' +
+             '<rect x="126" y="162" width="6" height="22" class="eq"/><rect x="62" y="110" width="6" height="74" class="eq"/>';
+    case "seat":
+      return '<rect x="62" y="146" width="56" height="7" rx="3" class="eq"/>' +
+             '<rect x="56" y="100" width="7" height="48" rx="3" class="eq"/><rect x="84" y="153" width="7" height="28" class="eq"/>';
+    case "seatBack":
+      return '<rect x="74" y="150" width="52" height="7" rx="3" class="eq"/><rect x="96" y="157" width="8" height="26" class="eq"/>';
+    case "seatPulldown":
+      return '<rect x="70" y="146" width="56" height="7" rx="3" class="eq"/><rect x="94" y="153" width="7" height="28" class="eq"/>' +
+             '<rect x="24" y="14" width="152" height="6" rx="3" class="eq"/>';
+    case "seatRow":
+      return '<rect x="60" y="146" width="56" height="7" rx="3" class="eq"/><rect x="84" y="153" width="7" height="26" class="eq"/>' +
+             '<rect x="150" y="116" width="11" height="56" rx="4" class="eq"/>';
+    case "cableTop":
+    case "cableTopBack":
+    case "cableTopFront":
+      return '<rect x="24" y="14" width="152" height="6" rx="3" class="eq"/>';
+    case "cableTopKneel":
+      return '<rect x="24" y="14" width="152" height="6" rx="3" class="eq"/><rect x="56" y="176" width="92" height="5" rx="2" class="eq"/>';
+    case "cableBottom":
+      return '<rect x="18" y="166" width="24" height="16" rx="4" class="eq"/>';
+    case "cableSide":
+      return '<rect x="18" y="104" width="22" height="16" rx="4" class="eq"/>';
+    case "barTop":
+      return '<rect x="40" y="22" width="120" height="7" rx="3" class="eq"/>';
+    case "preacher":
+      return '<path d="M78 158 L126 112 L136 120 L88 166 Z" class="eq"/><rect x="58" y="150" width="44" height="7" rx="3" class="eq"/>';
+    case "hyper":
+      return '<rect x="92" y="112" width="34" height="11" rx="5" class="eq"/><rect x="104" y="123" width="8" height="50" class="eq"/>' +
+             '<rect x="60" y="150" width="11" height="16" rx="4" class="eq"/><rect x="64" y="172" width="70" height="6" rx="3" class="eq"/>';
     default: return "";
   }
 }
 
-function gearSvg(kind, hx, hy, front) {
+function cableAnchor(kind) {
+  switch (kind) {
+    case "cableTop": case "cableTopFront": case "cableTopKneel": case "seatPulldown": return [100, 20];
+    case "cableTopBack": return [60, 20];
+    case "cableBottom": return [30, 166];
+    case "cableSide": return [40, 112];
+    case "barTop": return null;
+    default: return null;
+  }
+}
+
+function gearSvg(kind, hx, hy) {
   switch (kind) {
     case "bar":
-      return '<line x1="' + (hx - 34) + '" y1="' + hy + '" x2="' + (hx + 34) + '" y2="' + hy + '" class="gear"/>' +
-             '<circle cx="' + (hx - 30) + '" cy="' + hy + '" r="8" class="plate"/>' +
-             '<circle cx="' + (hx + 30) + '" cy="' + hy + '" r="8" class="plate"/>';
+      return '<line x1="' + (hx - 32) + '" y1="' + hy + '" x2="' + (hx + 32) + '" y2="' + hy + '" class="gear"/>' +
+             '<circle cx="' + (hx - 28) + '" cy="' + hy + '" r="7.5" class="plate"/>' +
+             '<circle cx="' + (hx + 28) + '" cy="' + hy + '" r="7.5" class="plate"/>';
     case "db":
-      return '<rect x="' + (hx - 9) + '" y="' + (hy - 4) + '" width="18" height="8" rx="3" class="gear2"/>' +
-             '<rect x="' + (hx - 13) + '" y="' + (hy - 8) + '" width="6" height="16" rx="2" class="plate"/>' +
-             '<rect x="' + (hx + 7) + '" y="' + (hy - 8) + '" width="6" height="16" rx="2" class="plate"/>';
-    case "rope":
-      return '<circle cx="' + hx + '" cy="' + hy + '" r="5" class="plate"/>';
-    case "handle":
-      return '<rect x="' + (hx - 6) + '" y="' + (hy - 3) + '" width="12" height="6" rx="3" class="plate"/>';
-    case "machine":
-      return '<rect x="' + (hx - 5) + '" y="' + (hy - 7) + '" width="10" height="14" rx="4" class="plate"/>';
+      return '<rect x="' + (hx - 8) + '" y="' + (hy - 3.5) + '" width="16" height="7" rx="3" class="gear2"/>' +
+             '<rect x="' + (hx - 12) + '" y="' + (hy - 8) + '" width="6" height="16" rx="2" class="plate"/>' +
+             '<rect x="' + (hx + 6) + '" y="' + (hy - 8) + '" width="6" height="16" rx="2" class="plate"/>';
+    case "rope":   return '<circle cx="' + hx + '" cy="' + hy + '" r="5" class="plate"/>';
+    case "handle": return '<rect x="' + (hx - 6) + '" y="' + (hy - 3) + '" width="12" height="6" rx="3" class="plate"/>';
+    case "machine":return '<rect x="' + (hx - 5) + '" y="' + (hy - 7) + '" width="10" height="14" rx="4" class="plate"/>';
     default: return "";
   }
 }
 
 function drawPose(p, rig) {
   const [hx, hy] = p.hip;
-  const [sx, sy] = pt(hx, hy, 180 - p.torso, L.torso);
-  const [nx, ny] = pt(sx, sy, 180 - p.torso + p.head, L.head);
+  const [sx, sy] = pt(hx, hy, p.torso, L.torso);
+  const [nx, ny] = pt(sx, sy, p.torso + p.head, L.head);
   const [ex, ey] = pt(sx, sy, p.uArm, L.uArm);
   const [wx, wy] = pt(ex, ey, p.fArm, L.fArm);
   const [kx, ky] = pt(hx, hy, p.uLeg, L.uLeg);
   const [ax, ay] = pt(kx, ky, p.fLeg, L.fLeg);
 
+  const anchor = cableAnchor(rig.bench);
   let cable = "";
-  if (rig.bench && rig.bench.indexOf("cable") === 0) {
-    const top = rig.bench === "cableBottom" ? [31, 168] : rig.bench === "cableSide" ? [40, 119] : [100, 22];
-    cable = '<line x1="' + top[0] + '" y1="' + top[1] + '" x2="' + wx + '" y2="' + wy + '" class="cable"/>';
-  }
-  if (rig.bench === "seatPulldown" || rig.bench === "barTop") {
-    cable = '<line x1="' + wx + '" y1="' + wy + '" x2="' + wx + '" y2="24" class="cable"/>';
-  }
+  if (anchor) cable += '<line x1="' + anchor[0] + '" y1="' + anchor[1] + '" x2="' + wx + '" y2="' + wy + '" class="cable"/>';
+  if (rig.bench === "barTop") cable += '<line x1="' + wx + '" y1="' + wy + '" x2="' + wx + '" y2="29" class="cable"/>';
 
+  const legs = (p.uLeg === 0 && p.fLeg === 0) ? "" :
+    '<line x1="' + hx + '" y1="' + hy + '" x2="' + kx + '" y2="' + ky + '" class="limb"/>' +
+    '<line x1="' + kx + '" y1="' + ky + '" x2="' + ax + '" y2="' + ay + '" class="limb"/>' +
+    '<circle cx="' + kx + '" cy="' + ky + '" r="3" class="joint"/>';
+
+  const mx = 2 * sx;
   const mirror = rig.front
-    ? '<line x1="' + sx + '" y1="' + sy + '" x2="' + (2 * sx - ex) + '" y2="' + ey + '" class="limb"/>' +
-      '<line x1="' + (2 * sx - ex) + '" y1="' + ey + '" x2="' + (2 * sx - wx) + '" y2="' + wy + '" class="limb"/>' +
-      '<circle cx="' + (2 * sx - ex) + '" cy="' + ey + '" r="3" class="joint"/>' +
-      gearSvg(p.gear, 2 * sx - wx, wy, true)
+    ? '<line x1="' + sx + '" y1="' + sy + '" x2="' + (mx - ex) + '" y2="' + ey + '" class="limb"/>' +
+      '<line x1="' + (mx - ex) + '" y1="' + ey + '" x2="' + (mx - wx) + '" y2="' + wy + '" class="limb"/>' +
+      '<circle cx="' + (mx - ex) + '" cy="' + ey + '" r="3" class="joint"/>' +
+      (anchor ? '<line x1="' + (2 * 100 - anchor[0]) + '" y1="' + anchor[1] + '" x2="' + (mx - wx) + '" y2="' + wy + '" class="cable"/>' : "") +
+      gearSvg(p.gear, mx - wx, wy)
     : "";
 
   return cable +
+    legs +
     '<line x1="' + hx + '" y1="' + hy + '" x2="' + sx + '" y2="' + sy + '" class="trunk"/>' +
-    '<circle cx="' + nx + '" cy="' + ny + '" r="9" class="head"/>' +
-    '<line x1="' + hx + '" y1="' + hy + '" x2="' + kx + '" y2="' + ky + '" class="limb"/>' +
-    '<line x1="' + kx + '" y1="' + ky + '" x2="' + ax + '" y2="' + ay + '" class="limb"/>' +
+    '<circle cx="' + nx + '" cy="' + ny + '" r="9.5" class="head"/>' +
     '<line x1="' + sx + '" y1="' + sy + '" x2="' + ex + '" y2="' + ey + '" class="limb"/>' +
     '<line x1="' + ex + '" y1="' + ey + '" x2="' + wx + '" y2="' + wy + '" class="limb"/>' +
     mirror +
     '<circle cx="' + hx + '" cy="' + hy + '" r="3.5" class="joint"/>' +
     '<circle cx="' + sx + '" cy="' + sy + '" r="3.5" class="joint"/>' +
     '<circle cx="' + ex + '" cy="' + ey + '" r="3" class="joint"/>' +
-    '<circle cx="' + kx + '" cy="' + ky + '" r="3" class="joint"/>' +
-    (rig.front ? "" : gearSvg(p.gear, wx, wy, false));
+    gearSvg(p.gear, wx, wy);
 }
 
 /* Создаёт анимированную схему. Возвращает элемент и функцию остановки. */
@@ -306,25 +349,23 @@ function makeAnim(rigKey) {
   const rig = RIG[rigKey];
   const wrap = document.createElement("div");
   wrap.className = "anim";
-  if (!rig) { wrap.innerHTML = '<div class="anim-none">Схема пока не нарисована</div>'; return { el: wrap, stop: function(){} }; }
+  if (!rig) { wrap.innerHTML = '<div class="anim-none">Схема пока не нарисована</div>'; return { el: wrap, hints: [], stop: function(){} }; }
 
   wrap.innerHTML =
     '<svg viewBox="0 0 200 200" class="rigsvg" aria-hidden="true">' +
       '<g class="eqlayer">' + equipment(rig.bench) + '</g>' +
       '<g class="figlayer"></g>' +
-    '</svg>' +
-    '<div class="anim-view"></div>';
+    '</svg><div class="anim-view"></div>';
 
   const fig = wrap.querySelector(".figlayer");
   wrap.querySelector(".anim-view").textContent = rig.view;
 
   let raf = null, t0 = null, stopped = false;
-  const PERIOD = 2600;
+  const PERIOD = 2800;
   function frame(ts) {
     if (stopped) return;
     if (t0 === null) t0 = ts;
     const phase = ((ts - t0) % PERIOD) / PERIOD;
-    // плавное туда-обратно с паузами в крайних точках
     let t = phase < 0.5 ? phase * 2 : (1 - phase) * 2;
     t = t * t * (3 - 2 * t);
     fig.innerHTML = drawPose(lerpPose(rig.a, rig.b, t), rig);
@@ -332,11 +373,8 @@ function makeAnim(rigKey) {
   }
 
   const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (reduced) {
-    fig.innerHTML = drawPose(lerpPose(rig.a, rig.b, 1), rig);
-  } else {
-    raf = requestAnimationFrame(frame);
-  }
+  if (reduced) fig.innerHTML = drawPose(lerpPose(rig.a, rig.b, 1), rig);
+  else raf = requestAnimationFrame(frame);
 
   return {
     el: wrap,

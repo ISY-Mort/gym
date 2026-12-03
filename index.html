@@ -1,0 +1,730 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Журнал">
+<meta name="theme-color" content="#14161a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>Журнал тренировок</title>
+<style>
+/* Макет: одна колонка на всю высоту экрана, шапка и действие внизу закреплены. */
+:root{
+  --bg:#14161a; --surface:#1c1f25; --surface-2:#242830; --line:#31363f;
+  --fg:#f2f4f7; --muted:#99a1ae; --accent:#ffc233; --accent-ink:#1a1403;
+  --ok:#4ade80; --warn:#fb923c;
+  color-scheme:dark;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{
+  margin:0;background:var(--bg);color:var(--fg);
+  font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  -webkit-font-smoothing:antialiased;
+  overscroll-behavior:none;
+}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+.app{display:flex;flex-direction:column;height:100%}
+
+/* Шапка */
+.top{
+  display:flex;align-items:center;gap:12px;
+  padding-block:12px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px));
+  border-bottom:1px solid var(--line);background:var(--surface);
+}
+.top h1{margin:0;font-size:15px;font-weight:650;letter-spacing:.01em;flex:1;min-width:0;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top .sub{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.back{width:34px;height:34px;border-radius:9px;background:var(--surface-2);
+  display:grid;place-items:center;font-size:17px;flex:none}
+
+/* Контент */
+.body{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;
+  padding-block:16px 24px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px));}
+.stack{display:flex;flex-direction:column;gap:12px}
+
+/* Низ */
+.dock{
+  display:flex;flex-direction:column;gap:8px;
+  padding-block:12px calc(12px + env(safe-area-inset-bottom,0px));
+  padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px));
+  border-top:1px solid var(--line);background:var(--surface);
+}
+
+h2{margin:0;font-size:13px;font-weight:650;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px}
+.muted{color:var(--muted)}
+.tiny{font-size:13px}
+.num{font-variant-numeric:tabular-nums}
+
+.btn{display:block;width:100%;padding:15px 16px;border-radius:13px;background:var(--surface-2);
+  font-weight:600;text-align:center;border:1px solid var(--line)}
+.btn:active{transform:scale(.99)}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:700}
+.btn.ghost{background:none}
+.btn.sm{padding:11px 12px;font-size:14px;border-radius:11px}
+.row{display:flex;gap:8px}
+.row>*{flex:1;min-width:0}
+
+.list{display:flex;flex-direction:column;gap:8px}
+.item{display:flex;align-items:center;gap:12px;background:var(--surface);
+  border:1px solid var(--line);border-radius:12px;padding:12px 14px;text-align:left;width:100%}
+.item .n{flex:1;min-width:0;font-weight:600}
+.item .d{font-size:13px;color:var(--muted);margin-top:2px;font-weight:400}
+.item .mark{flex:none;width:22px;height:22px;border-radius:50%;border:1.5px solid var(--line);
+  display:grid;place-items:center;font-size:12px;color:var(--muted)}
+.item.done .mark{background:var(--ok);border-color:var(--ok);color:#06240f}
+.item.now{border-color:var(--accent)}
+
+.pill{display:inline-block;padding:3px 9px;border-radius:999px;background:var(--surface-2);
+  font-size:12px;font-weight:600;color:var(--muted)}
+.pill.on{background:var(--accent);color:var(--accent-ink)}
+
+.big{font-size:40px;font-weight:700;line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.hero{text-align:center;padding:28px 14px}
+.hero .lbl{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+.timer{font-size:68px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.03em}
+.timer.low{color:var(--accent)}
+
+.fields{display:flex;gap:8px;align-items:flex-end}
+.field{flex:1;min-width:0}
+.field label{display:block;font-size:12px;color:var(--muted);margin-bottom:6px}
+input[type=number],input[type=text]{width:100%;padding:13px 12px;border-radius:11px;
+  background:var(--surface-2);border:1px solid var(--line);font-variant-numeric:tabular-nums;
+  font-size:17px;font-weight:600;-webkit-appearance:none}
+input:focus{outline:2px solid var(--accent);outline-offset:-1px}
+
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+td{padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}
+td:last-child{text-align:right;font-weight:600}
+tr:last-child td{border-bottom:0}
+
+.note{background:var(--surface-2);border-radius:11px;padding:11px 13px;font-size:13px;color:var(--muted)}
+.sep{height:1px;background:var(--line);margin:4px 0}
+.center{text-align:center}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top">
+    <button class="back" id="back" hidden aria-label="Назад">‹</button>
+    <h1 id="title">Журнал тренировок</h1>
+    <span class="sub" id="clock"></span>
+  </div>
+  <div class="body" id="body"></div>
+  <div class="dock" id="dock"></div>
+</div>
+
+<script src="program.js"></script>
+<script>
+"use strict";
+
+/* ---------- Хранилище ---------- */
+var KEY = "gymlog_v1";
+var DB = load();
+
+function load(){
+  try{
+    var raw = localStorage.getItem(KEY);
+    if(raw) return JSON.parse(raw);
+  }catch(e){}
+  return { sessions:[], measures:[], active:null };
+}
+function save(){
+  try{ localStorage.setItem(KEY, JSON.stringify(DB)); }
+  catch(e){ alertBox("Не удалось сохранить. Выгрузи CSV и освободи место на телефоне."); }
+}
+
+/* ---------- Утилиты ---------- */
+function pad(n){ return n<10 ? "0"+n : ""+n; }
+function dstr(d){ return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate()); }
+function tstr(d){ return pad(d.getHours())+":"+pad(d.getMinutes()); }
+function mmss(s){ s=Math.max(0,Math.round(s)); return Math.floor(s/60)+":"+pad(s%60); }
+function plural(n,one,few,many){
+  var a=n%10, b=n%100;
+  if(a===1 && b!==11) return one;
+  if(a>=2 && a<=4 && (b<10||b>=20)) return few;
+  return many;
+}
+function esc(s){ return String(s).replace(/[&<>"']/g, function(c){
+  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+/* через <template>, иначе браузер выбрасывает <tr> как недопустимого ребёнка <div> */
+function el(html){ var t=document.createElement("template"); t.innerHTML=String(html).trim(); return t.content.firstElementChild; }
+
+var toastT=null;
+function alertBox(msg){
+  var t=document.getElementById("toast");
+  if(!t){ t=el('<div id="toast" style="position:fixed;left:16px;right:16px;bottom:calc(20px + env(safe-area-inset-bottom,0px));background:var(--accent);color:var(--accent-ink);padding:13px 15px;border-radius:12px;font-weight:600;z-index:50;text-align:center"></div>');
+    document.body.appendChild(t); }
+  t.textContent=msg; t.hidden=false;
+  clearTimeout(toastT); toastT=setTimeout(function(){ t.hidden=true; },3200);
+}
+
+/* ---------- Звук ---------- */
+var AC=null;
+function beep(times){
+  try{
+    if(!AC) AC = new (window.AudioContext||window.webkitAudioContext)();
+    if(AC.state==="suspended") AC.resume();
+    var n = times||1;
+    for(var i=0;i<n;i++){
+      (function(i){
+        var o=AC.createOscillator(), g=AC.createGain();
+        o.connect(g); g.connect(AC.destination);
+        o.frequency.value = 880;
+        var t0 = AC.currentTime + i*0.28;
+        g.gain.setValueAtTime(0.0001,t0);
+        g.gain.exponentialRampToValueAtTime(0.35,t0+0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001,t0+0.22);
+        o.start(t0); o.stop(t0+0.24);
+      })(i);
+    }
+  }catch(e){}
+}
+function primeAudio(){
+  try{
+    if(!AC) AC = new (window.AudioContext||window.webkitAudioContext)();
+    if(AC.state==="suspended") AC.resume();
+  }catch(e){}
+}
+
+/* ---------- Экран не гаснет ---------- */
+var wake=null;
+async function wakeOn(){
+  try{ if("wakeLock" in navigator && !wake) wake = await navigator.wakeLock.request("screen"); }catch(e){}
+}
+function wakeOff(){ try{ if(wake){ wake.release(); wake=null; } }catch(e){} }
+document.addEventListener("visibilitychange", function(){
+  if(document.visibilityState==="visible" && S.screen!=="home" && S.screen!=="log") wakeOn();
+});
+
+/* ---------- Состояние ---------- */
+var S = { screen:"home", exIdx:0, mobIdx:0, rest:null, hold:null, photoIdx:0 };
+
+function nextDay(){
+  var last=null;
+  for(var i=DB.sessions.length-1;i>=0;i--){ if(DB.sessions[i].day){ last=DB.sessions[i].day; break; } }
+  if(!last) return PROGRAM.order[0];
+  var i2 = PROGRAM.order.indexOf(last);
+  return PROGRAM.order[(i2+1) % PROGRAM.order.length];
+}
+function lastFor(name){
+  for(var i=DB.sessions.length-1;i>=0;i--){
+    var ex=(DB.sessions[i].ex||[]).filter(function(e){ return e.n===name; })[0];
+    if(ex && ex.sets && ex.sets.length) return ex;
+  }
+  return null;
+}
+function setsText(ex){
+  return (ex.sets||[]).map(function(s){
+    return s.timed ? s.reps+" сек" : (s.w ? s.w+"×"+s.reps : s.reps);
+  }).join(", ");
+}
+
+/* ---------- Рендер ---------- */
+var B=document.getElementById("body"), D=document.getElementById("dock"),
+    T=document.getElementById("title"), BK=document.getElementById("back");
+
+function render(){
+  var v = VIEWS[S.screen]();
+  T.textContent = v.title;
+  BK.hidden = !v.back;
+  BK.onclick = v.back || null;
+  B.innerHTML = ""; B.appendChild(v.body);
+  D.innerHTML = ""; if(v.dock) D.appendChild(v.dock);
+  B.scrollTop = 0;
+}
+function go(s){ S.screen=s; render(); }
+
+function tickClock(){
+  var d=new Date();
+  document.getElementById("clock").textContent = tstr(d);
+}
+setInterval(tickClock,10000); tickClock();
+
+var VIEWS = {};
+
+/* ---------- Главная ---------- */
+VIEWS.home = function(){
+  var sug = DB.active ? DB.active.day : nextDay();
+  var d = new Date();
+  var dow = ["воскресенье","понедельник","вторник","среда","четверг","пятница","суббота"][d.getDay()];
+  var wrap = el('<div class="stack"></div>');
+
+  wrap.appendChild(el('<div class="card"><div class="tiny muted">'+esc(dstr(d))+", "+esc(dow)+'</div>'+
+    '<div style="margin-top:8px;font-size:19px;font-weight:700">'+(DB.active?"Тренировка идёт":"Следующая тренировка")+'</div></div>'));
+
+  var pick = el('<div class="card"><h2>День</h2><div class="row" style="margin-top:10px" id="pick"></div>'+
+    '<div class="tiny muted" style="margin-top:10px" id="dtitle"></div></div>');
+  var pr = pick.querySelector("#pick");
+  PROGRAM.order.forEach(function(k){
+    var b = el('<button class="btn sm'+(k===sug?" primary":"")+'">'+esc(k)+'</button>');
+    b.onclick = function(){ S.pick=k; render(); };
+    pr.appendChild(b);
+  });
+  S.pick = S.pick || sug;
+  pick.querySelector("#dtitle").textContent = PROGRAM.days[S.pick] ? PROGRAM.days[S.pick].title : "";
+  // подсветить выбранный
+  Array.prototype.forEach.call(pr.children, function(b,i){
+    b.className = "btn sm" + (PROGRAM.order[i]===S.pick ? " primary" : "");
+  });
+  wrap.appendChild(pick);
+
+  var day = PROGRAM.days[S.pick];
+  var lst = el('<div class="card"><h2>Упражнения</h2><div class="list" style="margin-top:10px"></div></div>');
+  var lc = lst.querySelector(".list");
+  day.ex.forEach(function(e){
+    var prev = lastFor(e.n);
+    lc.appendChild(el('<div class="item"><div style="flex:1;min-width:0"><div class="n">'+esc(e.n)+'</div>'+
+      '<div class="d num">'+e.sets+'×'+esc(e.reps)+(prev?" · прошлый раз: "+esc(setsText(prev)):"")+'</div></div></div>'));
+  });
+  wrap.appendChild(lst);
+
+  var st = el('<div class="card"><h2>Сводка</h2><table style="margin-top:8px"><tbody></tbody></table></div>');
+  var tb = st.querySelector("tbody");
+  var lastM = DB.measures[DB.measures.length-1];
+  tb.appendChild(el('<tr><td class="muted">Тренировок записано</td><td class="num">'+DB.sessions.length+'</td></tr>'));
+  if(lastM){
+    tb.appendChild(el('<tr><td class="muted">Вес</td><td class="num">'+esc(lastM.weight||"—")+' кг</td></tr>'));
+    tb.appendChild(el('<tr><td class="muted">Талия</td><td class="num">'+esc(lastM.waist||"—")+' см</td></tr>'));
+    tb.appendChild(el('<tr><td class="muted">Последние замеры</td><td class="num">'+esc(lastM.date)+'</td></tr>'));
+  } else {
+    tb.appendChild(el('<tr><td class="muted">Замеры</td><td>ещё не вносил</td></tr>'));
+  }
+  wrap.appendChild(st);
+
+  var dock = el('<div></div>');
+  var main = el('<button class="btn primary">'+(DB.active?"Продолжить тренировку":"Начать тренировку")+'</button>');
+  main.onclick = function(){
+    primeAudio(); wakeOn();
+    if(!DB.active){
+      DB.active = { date:dstr(new Date()), start:tstr(new Date()), day:S.pick,
+                    ex: PROGRAM.days[S.pick].ex.map(function(e){ return {n:e.n, sets:[]}; }),
+                    mob:[], cardio:null, spa:null, photos:false, note:"" };
+      save();
+    }
+    S.exIdx=0; go("work");
+  };
+  dock.appendChild(main);
+  var row = el('<div class="row" style="margin-top:8px"></div>');
+  var b1 = el('<button class="btn sm ghost">Замеры и фото</button>');
+  b1.onclick=function(){ primeAudio(); S.photoIdx=0; go("measure"); };
+  var b2 = el('<button class="btn sm ghost">Журнал</button>');
+  b2.onclick=function(){ go("log"); };
+  row.appendChild(b1); row.appendChild(b2); dock.appendChild(row);
+
+  return { title:"Журнал тренировок", body:wrap, dock:dock };
+};
+
+/* ---------- Тренировка: упражнение ---------- */
+VIEWS.work = function(){
+  var A = DB.active, day = PROGRAM.days[A.day];
+  var plan = day.ex[S.exIdx], rec = A.ex[S.exIdx];
+  var prev = lastFor(plan.n);
+  var wrap = el('<div class="stack"></div>');
+
+  wrap.appendChild(el('<div class="card"><div class="tiny muted num">Упражнение '+(S.exIdx+1)+' из '+day.ex.length+'</div>'+
+    '<div style="margin-top:6px;font-size:21px;font-weight:700;line-height:1.2">'+esc(plan.n)+'</div>'+
+    '<div style="margin-top:8px"><span class="pill on num">'+plan.sets+'×'+esc(plan.reps)+'</span>'+
+    (plan.start?' <span class="pill num">старт '+plan.start+' кг</span>':'')+'</div>'+
+    '<div class="note" style="margin-top:12px">'+esc(plan.tip)+'</div></div>'));
+
+  if(prev) wrap.appendChild(el('<div class="card"><h2>Прошлый раз</h2>'+
+    '<div class="num" style="margin-top:6px;font-size:17px;font-weight:600">'+esc(setsText(prev))+'</div></div>'));
+
+  var done = el('<div class="card"><h2>Подходы</h2><div class="list" style="margin-top:10px" id="sets"></div></div>');
+  var sl = done.querySelector("#sets");
+  for(var i=0;i<plan.sets;i++){
+    var s = rec.sets[i];
+    var txt = s ? (s.timed ? s.reps+" сек" : (s.w?s.w+" кг × "+s.reps:s.reps+" повт.")) : "—";
+    sl.appendChild(el('<div class="item'+(s?" done":(i===rec.sets.length?" now":""))+'">'+
+      '<div class="mark">'+(s?"✓":(i+1))+'</div><div class="n num" style="font-weight:'+(s?600:400)+';'+
+      (s?"":"color:var(--muted)")+'">'+esc(txt)+'</div></div>'));
+  }
+  wrap.appendChild(done);
+
+  var dock = el('<div></div>');
+
+  if(rec.sets.length < plan.sets){
+    if(plan.timed){
+      var f0 = el('<div class="fields"><div class="field"><label>Секунд</label>'+
+        '<input type="number" inputmode="numeric" id="secv" placeholder="45"></div></div>');
+      dock.appendChild(f0);
+      var sv = el('<button class="btn primary" style="margin-top:8px">Записать подход</button>');
+      sv.onclick=function(){
+        var v=parseFloat(document.getElementById("secv").value);
+        if(!v){ alertBox("Впиши секунды"); return; }
+        rec.sets.push({reps:v,timed:true}); save();
+        startRest(plan.rest);
+      };
+      dock.appendChild(sv);
+    } else {
+      var lastSet = rec.sets[rec.sets.length-1];
+      var defW = lastSet ? lastSet.w : (prev && prev.sets.length ? prev.sets[0].w : (plan.start||""));
+      var f = el('<div class="fields">'+
+        '<div class="field"><label>Вес, кг</label><input type="number" inputmode="decimal" step="0.5" id="wv" value="'+esc(defW===undefined?"":defW)+'"></div>'+
+        '<div class="field"><label>Повторы</label><input type="number" inputmode="numeric" id="rv" placeholder="—"></div></div>');
+      dock.appendChild(f);
+      var sv2 = el('<button class="btn primary" style="margin-top:8px">Записать подход</button>');
+      sv2.onclick=function(){
+        var w=parseFloat(document.getElementById("wv").value);
+        var r=parseFloat(document.getElementById("rv").value);
+        if(!r){ alertBox("Впиши повторы"); return; }
+        rec.sets.push({w:isNaN(w)?null:w, reps:r}); save();
+        startRest(plan.rest);
+      };
+      dock.appendChild(sv2);
+    }
+    var sk = el('<button class="btn sm ghost" style="margin-top:8px">Пропустить упражнение</button>');
+    sk.onclick=function(){ advance(); };
+    dock.appendChild(sk);
+  } else {
+    var nx = el('<button class="btn primary">'+(S.exIdx+1<day.ex.length?"Следующее упражнение":"Перейти к кардио")+'</button>');
+    nx.onclick=function(){ advance(); };
+    dock.appendChild(nx);
+  }
+
+  return { title: A.day+" · "+day.title, body:wrap, dock:dock,
+           back: function(){ if(S.exIdx>0){ S.exIdx--; render(); } else go("home"); } };
+};
+
+function advance(){
+  var day = PROGRAM.days[DB.active.day];
+  if(S.exIdx+1 < day.ex.length){ S.exIdx++; go("work"); }
+  else go("cardio");
+}
+
+/* ---------- Отдых ---------- */
+function startRest(sec){
+  S.rest = { end: Date.now()+sec*1000, total:sec, beeped:false };
+  go("rest");
+}
+VIEWS.rest = function(){
+  var wrap = el('<div class="stack"></div>');
+  var day = PROGRAM.days[DB.active.day];
+  var plan = day.ex[S.exIdx], rec = DB.active.ex[S.exIdx];
+
+  var h = el('<div class="card hero"><div class="lbl">Отдых</div>'+
+    '<div class="timer" id="tmr">0:00</div>'+
+    '<div class="tiny muted" style="margin-top:14px">Подход '+rec.sets.length+' из '+plan.sets+' · '+esc(plan.n)+'</div></div>');
+  wrap.appendChild(h);
+  wrap.appendChild(el('<div class="note">Телефон экраном вверх. Приложение держит экран включённым, но в карман его лучше не убирать.</div>'));
+
+  var dock = el('<div></div>');
+  var go1 = el('<button class="btn primary">Я готов, дальше</button>');
+  go1.onclick=function(){ S.rest=null; afterRest(); };
+  dock.appendChild(go1);
+  var r = el('<div class="row" style="margin-top:8px"></div>');
+  var p30 = el('<button class="btn sm ghost">+30 сек</button>');
+  p30.onclick=function(){ S.rest.end += 30000; S.rest.beeped=false; };
+  var m30 = el('<button class="btn sm ghost">−30 сек</button>');
+  m30.onclick=function(){ S.rest.end -= 30000; };
+  r.appendChild(m30); r.appendChild(p30); dock.appendChild(r);
+
+  return { title:"Отдых", body:wrap, dock:dock };
+};
+function afterRest(){
+  var day = PROGRAM.days[DB.active.day];
+  var plan = day.ex[S.exIdx], rec = DB.active.ex[S.exIdx];
+  if(rec.sets.length >= plan.sets) advance(); else go("work");
+}
+
+/* ---------- Кардио ---------- */
+VIEWS.cardio = function(){
+  var wrap = el('<div class="stack"></div>');
+  wrap.appendChild(el('<div class="card"><div style="font-size:21px;font-weight:700">Кардио</div>'+
+    '<div style="margin-top:8px"><span class="pill on">'+esc(PROGRAM.cardio.minutes)+' мин</span></div>'+
+    '<div class="note" style="margin-top:12px">'+esc(PROGRAM.cardio.tip)+'</div></div>'));
+  var dock = el('<div></div>');
+  dock.appendChild(el('<div class="fields"><div class="field"><label>Сколько минут прошёл</label>'+
+    '<input type="number" inputmode="numeric" id="cm" placeholder="18"></div></div>'));
+  var b = el('<button class="btn primary" style="margin-top:8px">Дальше</button>');
+  b.onclick=function(){
+    var v=parseFloat(document.getElementById("cm").value);
+    DB.active.cardio = isNaN(v)?null:v; save();
+    S.mobIdx=0; go("mob");
+  };
+  dock.appendChild(b);
+  var sk=el('<button class="btn sm ghost" style="margin-top:8px">Пропустить</button>');
+  sk.onclick=function(){ S.mobIdx=0; go("mob"); };
+  dock.appendChild(sk);
+  return { title:"Кардио", body:wrap, dock:dock, back:function(){ S.exIdx=PROGRAM.days[DB.active.day].ex.length-1; go("work"); } };
+};
+
+/* ---------- Осанка и растяжка ---------- */
+VIEWS.mob = function(){
+  var m = PROGRAM.mobility[S.mobIdx];
+  var wrap = el('<div class="stack"></div>');
+  wrap.appendChild(el('<div class="card"><div class="tiny muted num">'+(S.mobIdx+1)+' из '+PROGRAM.mobility.length+'</div>'+
+    '<div style="margin-top:6px;font-size:21px;font-weight:700;line-height:1.2">'+esc(m.n)+'</div>'+
+    '<div style="margin-top:8px"><span class="pill on num">'+m.sec+' сек</span></div>'+
+    '<div class="note" style="margin-top:12px">'+esc(m.tip)+'</div></div>'));
+
+  if(S.hold){
+    wrap.appendChild(el('<div class="card hero"><div class="lbl">Идёт</div>'+
+      '<div class="timer" id="htm">0:00</div></div>'));
+  }
+  var doneList = el('<div class="card"><h2>Сделано</h2><div class="list" style="margin-top:10px"></div></div>');
+  var dl = doneList.querySelector(".list");
+  if(!DB.active.mob.length) dl.appendChild(el('<div class="tiny muted">Пока ничего</div>'));
+  DB.active.mob.forEach(function(x){
+    dl.appendChild(el('<div class="item done"><div class="mark">✓</div><div class="n">'+esc(x.n)+
+      '<div class="d num">'+x.sec+' сек</div></div></div>'));
+  });
+  wrap.appendChild(doneList);
+
+  var dock = el('<div></div>');
+  if(!S.hold){
+    var st = el('<button class="btn primary">Старт</button>');
+    st.onclick=function(){ primeAudio(); S.hold={start:Date.now(), target:m.sec, beeped:false}; render(); };
+    dock.appendChild(st);
+    var r=el('<div class="row" style="margin-top:8px"></div>');
+    var sk=el('<button class="btn sm ghost">Пропустить</button>');
+    sk.onclick=function(){ mobNext(); };
+    var fin=el('<button class="btn sm ghost">Закончить блок</button>');
+    fin.onclick=function(){ go("finish"); };
+    r.appendChild(sk); r.appendChild(fin); dock.appendChild(r);
+  } else {
+    var sp = el('<button class="btn primary">Стоп и записать</button>');
+    sp.onclick=function(){
+      var sec = Math.round((Date.now()-S.hold.start)/1000);
+      DB.active.mob.push({n:m.n, sec:sec}); save();
+      S.hold=null; mobNext();
+    };
+    dock.appendChild(sp);
+  }
+  return { title:"Осанка и растяжка", body:wrap, dock:dock,
+           back:function(){ if(S.hold) return; if(S.mobIdx>0){S.mobIdx--;render();} else go("cardio"); } };
+};
+function mobNext(){
+  if(S.mobIdx+1 < PROGRAM.mobility.length){ S.mobIdx++; render(); }
+  else go("finish");
+}
+
+/* ---------- Финиш ---------- */
+VIEWS.finish = function(){
+  var A=DB.active;
+  var wrap = el('<div class="stack"></div>');
+  wrap.appendChild(el('<div class="card"><div style="font-size:21px;font-weight:700">Финиш</div>'+
+    '<div class="tiny muted" style="margin-top:6px">Начал в '+esc(A.start)+'</div></div>'));
+
+  var spa = el('<div class="card"><h2>СПА и бассейн</h2><div class="row" style="margin-top:10px"></div>'+
+    '<div id="spamin" style="margin-top:10px"></div></div>');
+  var sr = spa.querySelector(".row");
+  var yes = el('<button class="btn sm'+(A.spa&&A.spa.went?" primary":"")+'">Был</button>');
+  var no = el('<button class="btn sm'+(A.spa&&!A.spa.went?" primary":"")+'">Не был</button>');
+  yes.onclick=function(){ A.spa={went:true,min:(A.spa&&A.spa.min)||null}; save(); render(); };
+  no.onclick=function(){ A.spa={went:false,min:null}; save(); render(); };
+  sr.appendChild(yes); sr.appendChild(no);
+  if(A.spa && A.spa.went){
+    var fm = el('<div class="fields"><div class="field"><label>Сколько минут</label>'+
+      '<input type="number" inputmode="numeric" id="spm" value="'+esc(A.spa.min||"")+'"></div></div>');
+    fm.querySelector("#spm").onchange=function(){ A.spa.min=parseFloat(this.value)||null; save(); };
+    spa.querySelector("#spamin").appendChild(fm);
+  }
+  wrap.appendChild(spa);
+
+  var nt = el('<div class="card"><h2>Заметка</h2><div style="margin-top:10px">'+
+    '<input type="text" id="note" placeholder="Как прошло, что болело" value="'+esc(A.note||"")+'"></div></div>');
+  nt.querySelector("#note").onchange=function(){ A.note=this.value; save(); };
+  wrap.appendChild(nt);
+
+  var sum = el('<div class="card"><h2>Итог</h2><table style="margin-top:8px"><tbody></tbody></table></div>');
+  var tb=sum.querySelector("tbody");
+  var totalSets = A.ex.reduce(function(a,e){ return a+e.sets.length; },0);
+  tb.appendChild(el('<tr><td class="muted">День</td><td>'+esc(A.day)+'</td></tr>'));
+  tb.appendChild(el('<tr><td class="muted">Подходов</td><td class="num">'+totalSets+'</td></tr>'));
+  tb.appendChild(el('<tr><td class="muted">Кардио</td><td class="num">'+(A.cardio?A.cardio+" мин":"—")+'</td></tr>'));
+  tb.appendChild(el('<tr><td class="muted">Растяжка</td><td class="num">'+A.mob.length+' упр.</td></tr>'));
+  wrap.appendChild(sum);
+
+  var dock = el('<div></div>');
+  var fin = el('<button class="btn primary">Записать тренировку</button>');
+  fin.onclick=function(){
+    A.end = tstr(new Date());
+    DB.sessions.push(A); DB.active=null; save();
+    wakeOff(); beep(2);
+    S.pick=null; go("home");
+    alertBox("Тренировка записана");
+  };
+  dock.appendChild(fin);
+  var ph = el('<button class="btn sm ghost" style="margin-top:8px">Сделать замеры и фото</button>');
+  ph.onclick=function(){ S.photoIdx=0; go("measure"); };
+  dock.appendChild(ph);
+  return { title:"Финиш", body:wrap, dock:dock, back:function(){ S.mobIdx=PROGRAM.mobility.length-1; go("mob"); } };
+};
+
+/* ---------- Замеры и фото ---------- */
+VIEWS.measure = function(){
+  var wrap = el('<div class="stack"></div>');
+  var p = PROGRAM.photoPoses[S.photoIdx];
+
+  if(S.photoIdx < PROGRAM.photoPoses.length){
+    wrap.appendChild(el('<div class="card"><div class="tiny muted num">Фото '+(S.photoIdx+1)+' из '+PROGRAM.photoPoses.length+'</div>'+
+      '<div style="margin-top:6px;font-size:21px;font-weight:700">'+esc(p.n)+'</div>'+
+      '<div class="note" style="margin-top:12px">'+esc(p.tip)+'</div></div>'));
+    wrap.appendChild(el('<div class="note">'+esc(PROGRAM.photoRules)+'</div>'));
+    wrap.appendChild(el('<div class="card"><h2>Как сделать</h2><div class="tiny muted" style="margin-top:8px">'+
+      'Сфоткай себя обычной камерой и сложи снимки в отдельный альбом «Замеры». Приложение фото не хранит — '+
+      'так они не пропадут, если почистишь данные сайта.</div></div>'));
+    var dock = el('<div></div>');
+    var ok = el('<button class="btn primary">Сделал, дальше</button>');
+    ok.onclick=function(){ S.photoIdx++; render(); };
+    dock.appendChild(ok);
+    var sk = el('<button class="btn sm ghost" style="margin-top:8px">Пропустить фото</button>');
+    sk.onclick=function(){ S.photoIdx=PROGRAM.photoPoses.length; render(); };
+    dock.appendChild(sk);
+    return { title:"Фото", body:wrap, dock:dock, back:function(){ if(S.photoIdx>0){S.photoIdx--;render();} else go("home"); } };
+  }
+
+  var last = DB.measures[DB.measures.length-1] || {};
+  var f = el('<div class="card"><h2>Замеры</h2>'+
+    '<div class="fields" style="margin-top:12px">'+
+    '<div class="field"><label>Вес, кг</label><input type="number" inputmode="decimal" step="0.1" id="mw" placeholder="'+esc(last.weight||"93")+'"></div>'+
+    '<div class="field"><label>Талия, см</label><input type="number" inputmode="decimal" step="0.5" id="mt" placeholder="'+esc(last.waist||"—")+'"></div></div>'+
+    '<div class="fields" style="margin-top:10px">'+
+    '<div class="field"><label>Рука, см</label><input type="number" inputmode="decimal" step="0.5" id="ma" placeholder="'+esc(last.arm||"—")+'"></div>'+
+    '<div class="field"><label>Бедро, см</label><input type="number" inputmode="decimal" step="0.5" id="mh" placeholder="'+esc(last.thigh||"—")+'"></div></div></div>');
+  wrap.appendChild(f);
+  wrap.appendChild(el('<div class="note">Талию мерь на уровне пупка, на выдохе, не втягивая живот. Вес — утром после туалета, до еды.</div>'));
+
+  if(DB.measures.length){
+    var h = el('<div class="card"><h2>История</h2><table style="margin-top:8px"><tbody></tbody></table></div>');
+    var tb=h.querySelector("tbody");
+    DB.measures.slice(-8).reverse().forEach(function(m){
+      tb.appendChild(el('<tr><td class="muted num">'+esc(m.date)+'</td><td class="num">'+
+        esc(m.weight||"—")+' кг · талия '+esc(m.waist||"—")+'</td></tr>'));
+    });
+    wrap.appendChild(h);
+  }
+
+  var dock2 = el('<div></div>');
+  var sv = el('<button class="btn primary">Сохранить замеры</button>');
+  sv.onclick=function(){
+    var g=function(id){ var v=parseFloat(document.getElementById(id).value); return isNaN(v)?null:v; };
+    var m={date:dstr(new Date()), weight:g("mw"), waist:g("mt"), arm:g("ma"), thigh:g("mh")};
+    if(!m.weight && !m.waist){ alertBox("Впиши хотя бы вес или талию"); return; }
+    DB.measures.push(m); save(); go("home"); alertBox("Замеры сохранены");
+  };
+  dock2.appendChild(sv);
+  var hm=el('<button class="btn sm ghost" style="margin-top:8px">На главную</button>');
+  hm.onclick=function(){ go("home"); };
+  dock2.appendChild(hm);
+  return { title:"Замеры", body:wrap, dock:dock2, back:function(){ S.photoIdx=0; render(); } };
+};
+
+/* ---------- Журнал ---------- */
+VIEWS.log = function(){
+  var wrap = el('<div class="stack"></div>');
+  if(!DB.sessions.length){
+    wrap.appendChild(el('<div class="card center"><div class="muted">Записей пока нет.<br>Первая тренировка появится здесь.</div></div>'));
+  }
+  DB.sessions.slice().reverse().slice(0,30).forEach(function(s){
+    var sets = s.ex.reduce(function(a,e){ return a+e.sets.length; },0);
+    var c = el('<div class="card"><div style="display:flex;gap:10px;align-items:baseline">'+
+      '<div style="font-weight:700;flex:1">'+esc(s.day)+' · '+esc(PROGRAM.days[s.day]?PROGRAM.days[s.day].title:"")+'</div>'+
+      '<div class="tiny muted num">'+esc(s.date)+'</div></div>'+
+      '<div class="tiny muted num" style="margin-top:4px">'+esc(s.start)+'–'+esc(s.end||"")+' · '+sets+' '+plural(sets,"подход","подхода","подходов")+
+      (s.cardio?" · кардио "+s.cardio+" мин":"")+'</div><div class="sep"></div><table><tbody></tbody></table></div>');
+    var tb=c.querySelector("tbody");
+    s.ex.forEach(function(e){
+      if(!e.sets.length) return;
+      tb.appendChild(el('<tr><td class="muted">'+esc(e.n)+'</td><td class="num">'+esc(setsText(e))+'</td></tr>'));
+    });
+    if(s.note) c.appendChild(el('<div class="note" style="margin-top:10px">'+esc(s.note)+'</div>'));
+    wrap.appendChild(c);
+  });
+
+  var dock = el('<div></div>');
+  var ex = el('<button class="btn primary">Выгрузить CSV</button>');
+  ex.onclick=exportCSV;
+  dock.appendChild(ex);
+  var r=el('<div class="row" style="margin-top:8px"></div>');
+  var hm=el('<button class="btn sm ghost">На главную</button>');
+  hm.onclick=function(){ go("home"); };
+  var rs=el('<button class="btn sm ghost">Сбросить всё</button>');
+  rs.onclick=function(){
+    if(S.confirmReset){ localStorage.removeItem(KEY); DB=load(); S.confirmReset=false; go("home"); alertBox("Всё удалено"); }
+    else { S.confirmReset=true; alertBox("Нажми ещё раз, чтобы удалить все записи"); setTimeout(function(){S.confirmReset=false;},4000); }
+  };
+  r.appendChild(hm); r.appendChild(rs); dock.appendChild(r);
+  return { title:"Журнал", body:wrap, dock:dock, back:function(){ go("home"); } };
+};
+
+function exportCSV(){
+  var rows = ["дата;время;тип;упражнение;вес;повторы;заметка"];
+  DB.sessions.forEach(function(s){
+    rows.push([s.date,s.start,"старт",s.day,"","",PROGRAM.days[s.day]?PROGRAM.days[s.day].title:""].join(";"));
+    s.ex.forEach(function(e){
+      e.sets.forEach(function(st,i){
+        rows.push([s.date,s.start,"подход",e.n,(st.w==null?"":st.w),st.reps,(st.timed?"сек":"подход "+(i+1))].join(";"));
+      });
+    });
+    if(s.cardio) rows.push([s.date,s.start,"кардио","дорожка","",s.cardio,"мин"].join(";"));
+    (s.mob||[]).forEach(function(m){
+      rows.push([s.date,s.start,"растяжка",m.n,"",m.sec,"сек"].join(";"));
+    });
+    if(s.spa) rows.push([s.date,s.start,"спа","",(""),(s.spa.min||""),(s.spa.went?"был":"не был")].join(";"));
+    if(s.end) rows.push([s.date,s.end,"конец",s.day,"","",(s.note||"").replace(/[;\n\r]/g," ")].join(";"));
+  });
+  DB.measures.forEach(function(m){
+    rows.push([m.date,"","замеры","вес",(m.weight==null?"":m.weight),"","кг"].join(";"));
+    if(m.waist!=null) rows.push([m.date,"","замеры","талия",m.waist,"","см"].join(";"));
+    if(m.arm!=null) rows.push([m.date,"","замеры","рука",m.arm,"","см"].join(";"));
+    if(m.thigh!=null) rows.push([m.date,"","замеры","бедро",m.thigh,"","см"].join(";"));
+  });
+  var blob = new Blob(["﻿"+rows.join("\n")], {type:"text/csv;charset=utf-8"});
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement("a");
+  a.href=url; a.download="training-log-"+dstr(new Date())+".csv";
+  document.body.appendChild(a); a.click();
+  setTimeout(function(){ document.body.removeChild(a); URL.revokeObjectURL(url); },1500);
+}
+
+/* ---------- Таймеры ---------- */
+setInterval(function(){
+  if(S.screen==="rest" && S.rest){
+    var left = (S.rest.end - Date.now())/1000;
+    var t = document.getElementById("tmr");
+    if(t){
+      t.textContent = left>0 ? mmss(left) : "+"+mmss(-left);
+      t.className = "timer" + (left<=10 ? " low" : "");
+    }
+    if(left<=0 && !S.rest.beeped){ S.rest.beeped=true; beep(3); }
+  }
+  if(S.screen==="mob" && S.hold){
+    var sec = (Date.now()-S.hold.start)/1000;
+    var h = document.getElementById("htm");
+    if(h){
+      var rem = S.hold.target - sec;
+      h.textContent = rem>0 ? mmss(rem) : "+"+mmss(-rem);
+      h.className = "timer" + (rem<=5 ? " low" : "");
+    }
+    if(sec>=S.hold.target && !S.hold.beeped){ S.hold.beeped=true; beep(2); }
+  }
+},250);
+
+/* ---------- Старт ---------- */
+if(DB.active) S.pick = DB.active.day;
+render();
+
+if("serviceWorker" in navigator){
+  window.addEventListener("load", function(){
+    navigator.serviceWorker.register("sw.js").catch(function(){});
+  });
+}
+</script>
+</body>
+</html>
